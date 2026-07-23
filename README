@@ -1,51 +1,19 @@
-"Woody" OPL3 emulator
-=====================
+# Summary
 
-this is the so-called woody opl3 emulator, ripped from DOSBOX svn rev 4391
-(November 2020), with full commit history and some tiny touch-ups to make
-it compile as C instead of C++.
+This fork of the "Woody" OPL emulator exists to hold my branch which allows me to use Woody as a reference
+implementation to test my own OPL emulator (oplite) against. It adds two main features:
 
-many adlib/OPL-playing programs use some version of this emulator, but with
-C++ and CMake crap added to it, because windows users have been brainwashed
-into believing C is inferior to C++, particulary because MSVC++ doesn't even
-properly support C. what they don't know is that C compiles a lot faster,
-is much simpler and has much more widespread toolchain support.
-apart from that it has a stable ABI, and allows to produce much slimmer
-executables because libstdc++ (the C++ standard library) doesn't need to
-be linked against the executable.
+# Envelope Test Mode
 
-Usage:
-======
+A new waveform mode (value = 8) which always produces a 1.0 (max) output instead of an actual sine wave.
+This does not produce a useful sound, but the output of the emulator will trace the exact volume envelope, making it easy to test/verify envelope generation and compare it to other implementations.
 
-drop files into your project, include opl.h, and use in your code:
+# Simplified interface
 
-    // initialize the chip(s). samplerate is typicallly 44100.
-    adlib_init(samplerate);
+A simplified interface for controlling the emulator with the following methods:
 
-    // write a value into a register.
-    adlib_write(reg, val);
+* setInstruments(...): set array of instrument definitions with instruments defined in doom GENMIDI lump format
+* keyOn(uint8_t channel, uint8_t note, uint8_t instrument, uint8_t attenuation=0): turn on note on a given channel using given instrument. No channel mapping is performed
+* keyOff(uint8_t channel): turn off given channel
 
-    // get a sample from the chip.
-    int16_t sample;
-    adlib_getsample(&sample, 1);
-
-then compile it and link opl.c to your code.
-that's pretty much all there is to it.
-
-check https://github.com/digital-sound-antiques/emu2413/blob/master/sample2413.c
-for a good example of what and how to feed into the chip, and when to read
-samples (and how many) from it.
-although the example uses a different chip emulator, the strategy is identical.
-
-
-License
-=======
-unfortunately, the code is licensed as LGPL 2.1.
-
-TODO
-====
-currently the code is not library-safe, as it uses global variables.
-optimally all global state is put into a "context" struct and a pointer to
-the struct passed to all functions that need access to those variables.
-also it would be nice to poke the original authors whether they could relicense
-the code as MIT.
+This mimics the interface of oplite to make testing easier.
