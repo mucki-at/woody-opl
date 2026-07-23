@@ -24,6 +24,9 @@
  * Ken Silverman's official web site: "http://www.advsys.net/ken"
  */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #include <math.h>
 #include <stdlib.h> // rand()
@@ -95,7 +98,7 @@ static const Bit8u regbase2op[22] = {
 
 
 // start of the waveform
-static Bit32u waveform[8] = {
+static Bit32u waveform[9] = {
 	WAVEPREC,
 	WAVEPREC>>1,
 	WAVEPREC,
@@ -103,11 +106,12 @@ static Bit32u waveform[8] = {
 	0,
 	0,
 	(WAVEPREC*5)>>2,
-	WAVEPREC<<1
+	WAVEPREC<<1,
+	WAVEPREC>>3
 };
 
 // length of the waveform as mask
-static Bit32u wavemask[8] = {
+static Bit32u wavemask[9] = {
 	WAVEPREC-1,
 	WAVEPREC-1,
 	(WAVEPREC>>1)-1,
@@ -115,11 +119,12 @@ static Bit32u wavemask[8] = {
 	WAVEPREC-1,
 	((WAVEPREC*3)>>2)-1,
 	WAVEPREC>>1,
-	WAVEPREC-1
+	WAVEPREC-1,
+	0
 };
 
 // where the first entry resides
-static Bit32u wavestart[8] = {
+static Bit32u wavestart[9] = {
 	0,
 	WAVEPREC>>1,
 	0,
@@ -127,7 +132,8 @@ static Bit32u wavestart[8] = {
 	0,
 	0,
 	0,
-	WAVEPREC>>3
+	WAVEPREC>>3,
+	0
 };
 
 // envelope generator function constants
@@ -879,7 +885,7 @@ void adlib_write(Bitu idx, Bit8u val) {
 #else
 			if (adlibreg[0x01]&0x20) {
 				// wave selection enabled, change waveform
-				wave_sel[base] = val&3;
+				wave_sel[base] = val;//&3;
 				op_type* op_ptr = &op[regbase2modop[base]+((num<3) ? 0 : 9)];
 				change_waveform(base,op_ptr);
 			}
@@ -1460,3 +1466,7 @@ void adlib_getsample(Bit16s* sndptr, Bits numsamples) {
 
 	}
 }
+
+#ifdef __cplusplus
+} // extern "C"
+#endif
